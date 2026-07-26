@@ -2,7 +2,8 @@ import { Star, ShieldCheck, HeartPulse, Sparkles, IndianRupee, Stethoscope } fro
 
 import heroDoctor from "@/assets/dr-rituraj-hero.png.asset.json";
 import { clinic } from "@/lib/clinic";
-import { BookButton, CallButton } from "./CtaButtons";
+import { CallButton } from "./CtaButtons";
+import { QuickAppointmentDialog } from "./QuickAppointmentDialog";
 
 const badges = [
   { icon: Star, label: `${clinic.rating} Rating` },
@@ -47,7 +48,20 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <BookButton size="lg" />
+            <QuickAppointmentDialog>
+              <button
+                type="button"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                Book Appointment
+                <span
+                  aria-hidden
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </button>
+            </QuickAppointmentDialog>
             <CallButton size="lg" />
           </div>
 
