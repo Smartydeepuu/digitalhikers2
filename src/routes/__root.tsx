@@ -84,14 +84,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Painless, modern dental care in Saraidhela, Dhanbad — implants, braces, root canal and cosmetic dentistry. Rated 4.9★ by 921+ patients.",
       },
       { name: "author", content: "Dr. Raj's Multispeciality Dental Clinic" },
-      { property: "og:title", content: "Dr. Raj's Multispeciality Dental Clinic" },
+      { property: "og:title", content: "Dr. Raj's Multispeciality Dental Clinic | Dentist in Dhanbad" },
       {
         property: "og:description",
-        content: "Advanced, painless dental care in Dhanbad. Rated 4.9★ by 921+ patients.",
+        content: "Painless, modern dental care in Saraidhela, Dhanbad — implants, braces, root canal and cosmetic dentistry. Rated 4.9★ by 921+ patients.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0EA5A4" },
+      { name: "twitter:title", content: "Dr. Raj's Multispeciality Dental Clinic | Dentist in Dhanbad" },
+      { name: "twitter:description", content: "Painless, modern dental care in Saraidhela, Dhanbad — implants, braces, root canal and cosmetic dentistry. Rated 4.9★ by 921+ patients." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1f4a3d0e-061e-45da-8c10-316f1f605f36/id-preview-0364f3ff--01b747fd-6a5a-4054-95f2-692dfc54daa4.lovable.app-1785028891328.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1f4a3d0e-061e-45da-8c10-316f1f605f36/id-preview-0364f3ff--01b747fd-6a5a-4054-95f2-692dfc54daa4.lovable.app-1785028891328.png" },
     ],
     links: [
       {
@@ -104,7 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,
