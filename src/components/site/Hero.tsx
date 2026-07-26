@@ -1,6 +1,6 @@
 import { Star, ShieldCheck, HeartPulse, Sparkles, IndianRupee, Stethoscope } from "lucide-react";
 
-import heroSmile from "@/assets/hero-smile.jpg";
+import heroDoctor from "@/assets/dr-rituraj-hero.png.asset.json";
 import { clinic } from "@/lib/clinic";
 import { BookButton, CallButton } from "./CtaButtons";
 
@@ -67,10 +67,10 @@ export function Hero() {
         <div className="relative animate-fade-up [animation-delay:120ms]">
           <div className="relative overflow-hidden rounded-4xl border border-white/60 bg-card shadow-[var(--shadow-lift)]">
             <img
-              src={heroSmile}
-              alt="Smiling patient after dental treatment at Dr. Raj's Multispeciality Dental Clinic in Dhanbad"
-              width={1280}
-              height={1600}
+              src={heroDoctor.url}
+              alt="Dr. Rituraj Raj at Dr. Raj's Multispeciality Dental Clinic in Saraidhela, Dhanbad"
+              width={1069}
+              height={1476}
               className="h-[420px] w-full object-cover object-top sm:h-[520px] lg:h-[600px]"
             />
             <div
