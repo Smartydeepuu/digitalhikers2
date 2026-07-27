@@ -66,6 +66,7 @@ export function QuickAppointmentDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const [review, setReview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const dates = dateOptions();
   const [form, setForm] = useState({
@@ -109,8 +110,13 @@ export function QuickAppointmentDialog({
       .filter(Boolean)
       .join("\n");
 
+    setReview(message);
+  }
+
+  function handleSend() {
+    if (!review) return;
     window.open(
-      `${clinic.whatsappHref.split("?")[0]}?text=${encodeURIComponent(message)}`,
+      `${clinic.whatsappHref.split("?")[0]}?text=${encodeURIComponent(review)}`,
       "_blank",
       "noopener,noreferrer",
     );
@@ -121,6 +127,7 @@ export function QuickAppointmentDialog({
     setOpen(next);
     if (!next) {
       setSent(false);
+      setReview(null);
       setErrors({});
     }
   }
@@ -133,12 +140,14 @@ export function QuickAppointmentDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold">
-            {sent ? "Request sent" : "Book in 30 seconds"}
+            {sent ? "Request sent" : review ? "Review your request" : "Book in 30 seconds"}
           </DialogTitle>
           <DialogDescription>
             {sent
               ? "We'll confirm your slot shortly. You can also call the clinic directly."
-              : `Consultation ${clinic.consultationFee} · Same-day emergency slots available.`}
+              : review
+                ? "Check the details below, then send them to the clinic on WhatsApp."
+                : `Consultation ${clinic.consultationFee} · Same-day emergency slots available.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -152,6 +161,42 @@ export function QuickAppointmentDialog({
                 {form.date} · {form.slot} has been prepared for the clinic.
               </p>
             </div>
+            <ClinicDetails />
+          </div>
+        ) : review ? (
+          <div className="space-y-4">
+            <dl className="grid gap-3 rounded-3xl bg-primary-soft p-4 text-sm sm:grid-cols-2">
+              <SummaryRow label="Name" value={form.name} />
+              <SummaryRow label="Mobile" value={form.phone} />
+              <SummaryRow label="Treatment" value={form.treatment} />
+              <SummaryRow label="Date & slot" value={`${form.date} · ${form.slot}`} />
+            </dl>
+
+            <div>
+              <p className="text-sm font-medium">Message the clinic will receive</p>
+              <pre className="mt-1.5 max-h-48 overflow-y-auto rounded-3xl border border-border/70 bg-secondary/20 p-4 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                {review}
+              </pre>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setReview(null)}
+                className="inline-flex flex-1 items-center justify-center rounded-full border border-border/70 px-6 py-3.5 text-sm font-semibold transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Edit details
+              </button>
+              <button
+                type="button"
+                onClick={handleSend}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                <MessageCircle className="size-4" aria-hidden />
+                Send on WhatsApp
+              </button>
+            </div>
+
             <ClinicDetails />
           </div>
         ) : (
@@ -265,7 +310,7 @@ export function QuickAppointmentDialog({
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <CalendarCheck className="size-4" aria-hidden />
-              Confirm appointment request
+              Review appointment request
             </button>
 
             <ClinicDetails />
@@ -273,6 +318,15 @@ export function QuickAppointmentDialog({
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-semibold text-foreground">{value}</dd>
+    </div>
   );
 }
 
