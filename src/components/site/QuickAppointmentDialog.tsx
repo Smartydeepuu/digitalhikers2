@@ -1,5 +1,15 @@
 import { useState, type ReactNode } from "react";
-import { CalendarCheck, MapPin, Phone, Clock, CheckCircle2, MessageCircle } from "lucide-react";
+import {
+  CalendarCheck,
+  MapPin,
+  Phone,
+  Clock,
+  CheckCircle2,
+  MessageCircle,
+  Copy,
+  Check,
+  Share2,
+} from "lucide-react";
 import { z } from "zod";
 
 import {
@@ -67,6 +77,7 @@ export function QuickAppointmentDialog({
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [review, setReview] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const dates = dateOptions();
   const [form, setForm] = useState({
@@ -123,11 +134,36 @@ export function QuickAppointmentDialog({
     setSent(true);
   }
 
+  async function handleCopy() {
+    if (!review) return;
+    try {
+      await navigator.clipboard.writeText(review);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  async function handleShare() {
+    if (!review) return;
+    if (typeof navigator !== "undefined" && "share" in navigator) {
+      try {
+        await navigator.share({ title: `Appointment · ${clinic.name}`, text: review });
+        return;
+      } catch {
+        // user dismissed the share sheet
+      }
+    }
+    void handleCopy();
+  }
+
   function handleOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
       setSent(false);
       setReview(null);
+      setCopied(false);
       setErrors({});
     }
   }
@@ -156,11 +192,49 @@ export function QuickAppointmentDialog({
             <div className="flex items-start gap-3 rounded-3xl bg-primary-soft p-4 text-sm">
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <p className="leading-relaxed text-muted-foreground">
-                Thanks {form.name.split(" ")[0]}! Your request for{" "}
-                <span className="font-semibold text-foreground">{form.treatment}</span> ·{" "}
-                {form.date} · {form.slot} has been prepared for the clinic.
+                Thanks {form.name.split(" ")[0]}! Your request has been sent to the clinic on
+                WhatsApp. We'll confirm your slot shortly.
               </p>
             </div>
+
+            <dl className="grid gap-3 rounded-3xl border border-border/70 p-4 text-sm sm:grid-cols-2">
+              <SummaryRow label="Name" value={form.name} />
+              <SummaryRow label="Mobile" value={form.phone} />
+              <SummaryRow label="Treatment" value={form.treatment} />
+              <SummaryRow label="Date & slot" value={`${form.date} · ${form.slot}`} />
+            </dl>
+
+            {review && (
+              <div>
+                <p className="text-sm font-medium">Message sent</p>
+                <pre className="mt-1.5 max-h-40 overflow-y-auto rounded-3xl border border-border/70 bg-secondary/20 p-4 text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                  {review}
+                </pre>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-border/70 px-6 py-3 text-sm font-semibold transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    {copied ? (
+                      <Check className="size-4 text-primary" aria-hidden />
+                    ) : (
+                      <Copy className="size-4" aria-hidden />
+                    )}
+                    {copied ? "Copied" : "Copy message"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-border/70 px-6 py-3 text-sm font-semibold transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <Share2 className="size-4" aria-hidden />
+                    Share
+                  </button>
+                </div>
+              </div>
+            )}
+
             <ClinicDetails />
           </div>
         ) : review ? (
