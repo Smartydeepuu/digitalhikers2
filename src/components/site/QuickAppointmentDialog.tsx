@@ -28,6 +28,18 @@ const treatments = [
 
 const slots = ["Morning (9:30 AM – 2 PM)", "Evening (5 PM – 8:30 PM)", "Earliest available"] as const;
 
+function dateOptions() {
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  return [
+    { key: "today", label: `Today · ${fmt(today)}`, value: fmt(today) },
+    { key: "tomorrow", label: `Tomorrow · ${fmt(tomorrow)}`, value: fmt(tomorrow) },
+  ];
+}
+
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(80, "Name is too long"),
   phone: z
@@ -35,6 +47,7 @@ const schema = z.object({
     .trim()
     .regex(/^(\+91[\s-]?)?[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
   treatment: z.string().trim().max(60),
+  date: z.string().trim().max(40),
   slot: z.string().trim().max(60),
   notes: z.string().trim().max(300, "Please keep notes under 300 characters"),
 });
@@ -54,13 +67,15 @@ export function QuickAppointmentDialog({
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const dates = dateOptions();
   const [form, setForm] = useState({
     name: "",
     phone: "",
     treatment: treatments[0],
+    date: dateOptions()[0].value,
     slot: slots[0],
     notes: "",
-  } as { name: string; phone: string; treatment: string; slot: string; notes: string });
+  } as { name: string; phone: string; treatment: string; date: string; slot: string; notes: string });
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -86,6 +101,7 @@ export function QuickAppointmentDialog({
       `Name: ${d.name}`,
       `Phone: ${d.phone}`,
       `Treatment: ${d.treatment}`,
+      `Preferred date: ${d.date}`,
       `Preferred time: ${d.slot}`,
       d.notes ? `Notes: ${d.notes}` : null,
       `Clinic: ${clinic.address.line1}, ${clinic.address.line2} – ${clinic.address.postalCode}`,
@@ -133,7 +149,7 @@ export function QuickAppointmentDialog({
               <p className="leading-relaxed text-muted-foreground">
                 Thanks {form.name.split(" ")[0]}! Your request for{" "}
                 <span className="font-semibold text-foreground">{form.treatment}</span> ·{" "}
-                {form.slot} has been prepared for the clinic.
+                {form.date} · {form.slot} has been prepared for the clinic.
               </p>
             </div>
             <ClinicDetails />
@@ -184,6 +200,28 @@ export function QuickAppointmentDialog({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <span className="text-sm font-medium">Preferred date</span>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {dates.map((d) => (
+                  <button
+                    key={d.key}
+                    type="button"
+                    onClick={() => set("date", d.value)}
+                    aria-pressed={form.date === d.value}
+                    className={cn(
+                      "rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
+                      form.date === d.value
+                        ? "border-primary bg-primary-soft text-primary"
+                        : "border-border/70 text-muted-foreground hover:border-primary/40",
+                    )}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
